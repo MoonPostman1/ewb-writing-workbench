@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>升维写作台 v5.0</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="mode-entry" data-track="ai" data-theme="mountain">
+  <div class="scene-backdrop" aria-hidden="true"><canvas id="bg-canvas"></canvas></div>
+
+  <section id="entry-view" aria-label="升维写作台封面">
+    <header class="entry-header">
+      <div class="entry-identity scenery-hide">
+        <h1>升维写作台</h1>
+        <div class="entry-clock" aria-label="当地时间和日期">
+          <time id="entry-clock">--:--</time>
+          <time id="entry-date"></time>
+        </div>
+      </div>
+      <div class="entry-tools">
+        <label class="theme-capsule scenery-hide" for="entry-theme">
+          <span>主题</span>
+          <select id="entry-theme" aria-label="切换封面画卷主题">
+            <option value="mountain">山岚</option>
+            <option value="ocean">潮汐</option>
+            <option value="forest">竹影</option>
+            <option value="dusk">晚霞</option>
+            <option value="snow">初雪</option>
+            <option value="stars">星河</option>
+          </select>
+        </label>
+        <button id="entry-motion" class="button button-glass scenery-hide" type="button" aria-pressed="true">动效</button>
+        <button id="entry-scenery" class="button button-glass scenery-toggle" type="button" aria-pressed="false">
+          <span class="scenery-start">隐屏赏景</span><span class="scenery-end">退出赏景</span>
+        </button>
+      </div>
+    </header>
+
+    <button id="enter-workbench" class="entry-start scenery-hide" type="button">开始使用</button>
+  </section>
+
+  <section id="workbench-view" aria-label="升维写作工作台">
+    <header class="workbench-header">
+      <div class="workbench-heading scenery-hide">
+        <button id="return-entry" class="button button-subtle" type="button">返回封面</button>
+        <h2 class="workbench-title">升维写作台</h2>
+      </div>
+      <div id="workbench-themes" class="theme-switcher scenery-hide" role="group" aria-label="切换画卷主题">
+        <button class="theme-option" type="button" data-theme-id="mountain" aria-pressed="true">山岚</button>
+        <button class="theme-option" type="button" data-theme-id="ocean" aria-pressed="false">潮汐</button>
+        <button class="theme-option" type="button" data-theme-id="forest" aria-pressed="false">竹影</button>
+        <button class="theme-option" type="button" data-theme-id="dusk" aria-pressed="false">晚霞</button>
+        <button class="theme-option" type="button" data-theme-id="snow" aria-pressed="false">初雪</button>
+        <button class="theme-option" type="button" data-theme-id="stars" aria-pressed="false">星河</button>
+      </div>
+      <div class="workbench-tools">
+        <button id="workbench-motion" class="button button-subtle scenery-hide" type="button" aria-pressed="true">动效</button>
+        <button id="workbench-scenery" class="button button-subtle scenery-toggle" type="button" aria-pressed="false">
+          <span class="scenery-start">纯享观景</span><span class="scenery-end">退出赏景</span>
+        </button>
+        <button id="open-guidelines" class="button button-subtle scenery-hide" type="button" aria-haspopup="dialog" aria-controls="guidelines-dialog">写作规范</button>
+        <button id="open-history" class="button button-subtle scenery-hide" type="button" aria-haspopup="dialog" aria-controls="history-dialog">历史记录</button>
+        <button id="open-api" class="button button-subtle scenery-hide" type="button" aria-haspopup="dialog" aria-controls="api-dialog">API 配置</button>
+      </div>
+    </header>
+
+    <main class="workbench-layout scenery-hide">
+      <aside class="control-panel surface" aria-labelledby="controls-title">
+        <div class="panel-heading">
+          <h3 id="controls-title">写作设置</h3>
+          <div class="track-switcher" role="group" aria-label="切换写作轨道">
+            <button type="button" data-write-track="ai" aria-pressed="true">AI 时事轨</button>
+            <button type="button" data-write-track="essay" aria-pressed="false">温馨随笔轨</button>
+          </div>
+        </div>
+        <form id="writing-form" class="writing-form">
+          <div class="field">
+            <label for="writing-topic">选题</label>
+            <input id="writing-topic" name="topic" type="text" autocomplete="off" required placeholder="输入想写的主题">
+          </div>
+          <div class="field track-ai">
+            <label for="event-date">事件日期</label>
+            <input id="event-date" name="eventDate" type="date" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="writing-material">参考素材</label>
+            <textarea id="writing-material" name="material" rows="5" placeholder="粘贴资料、摘录或写下想保留的细节"></textarea>
+          </div>
+          <fieldset class="field">
+            <legend>目标字数</legend>
+            <div id="length-options" class="option-grid"></div>
+            <div id="custom-length-fields" class="range-fields" hidden>
+              <label class="field">最少字数<input id="custom-min-words" name="minWords" type="number" min="1" step="1" disabled></label>
+              <label class="field">最多字数<input id="custom-max-words" name="maxWords" type="number" min="1" step="1" disabled></label>
+            </div>
+          </fieldset>
+          <fieldset class="field">
+            <legend>写作风格</legend>
+            <div id="style-options" class="option-grid"></div>
+          </fieldset>
+          <label class="image-option track-ai">
+            <input id="auto-illustrate" type="checkbox">
+            <span>公众号自动配图</span>
+          </label>
+          <span id="auto-illustrate-hint" class="status-text track-ai" hidden>需联网并在 API 配置中填写 Pexels API Key。</span>
+          <div class="form-actions">
+            <button id="generate-article" class="button button-primary" type="submit">生成初稿</button>
+            <button id="stop-generation" class="button button-subtle" type="button" hidden>停止生成</button>
+          </div>
+          <p id="generation-status" class="status-text" role="status"></p>
+        </form>
+      </aside>
+
+      <section class="output-column" aria-label="文章预览与元数据">
+        <section class="preview-panel surface" aria-labelledby="preview-title">
+          <header class="panel-heading preview-heading">
+            <h3 id="preview-title">文章预览</h3>
+            <div class="preview-tools">
+              <button id="copy-article" class="button button-subtle" type="button">复制正文</button>
+              <button id="copy-wechat" class="button button-subtle track-ai" type="button">复制公众号排版</button>
+              <button id="open-pexels" class="button button-subtle track-ai" type="button" aria-haspopup="dialog" aria-controls="pexels-dialog">Pexels 找图</button>
+            </div>
+          </header>
+          <section id="canvas-angles" class="canvas-angles" aria-label="写作角度" tabindex="-1" hidden>
+            <div id="angle-list-view">
+              <h4>选择写作角度</h4>
+              <div id="writing-angles" class="angle-cards"></div>
+            </div>
+            <div id="angle-selection-view" hidden>
+              <div class="angle-toolbar">
+                <label class="field" for="angle-selection">
+                  写作角度
+                  <select id="angle-selection"></select>
+                </label>
+                <button id="generate-from-angle" class="button button-primary" type="button">按所选角度成稿</button>
+              </div>
+              <div id="selected-angle-detail" class="angle-detail"></div>
+            </div>
+          </section>
+          <div id="ai-output" class="track-ai">
+            <article id="wechat-preview" class="wechat-paper" aria-label="微信公众号预览">
+              <p class="preview-placeholder">生成初稿后，在这里预览公众号排版。</p>
+            </article>
+          </div>
+          <div id="essay-output" class="track-essay">
+            <article id="essay-preview" class="essay-paper" aria-label="随笔正文预览">
+              <p class="preview-placeholder">生成初稿后，在这里阅读随笔。</p>
+            </article>
+          </div>
+        </section>
+
+        <section id="article-metadata" class="metadata-panel surface" aria-labelledby="metadata-title">
+          <header class="panel-heading"><h3 id="metadata-title">文章元数据</h3></header>
+          <dl class="metadata-grid">
+            <div><dt>标题</dt><dd id="meta-title">—</dd></div>
+            <div><dt>字数</dt><dd id="meta-word-count">—</dd></div>
+            <div><dt>模型</dt><dd id="meta-model">—</dd></div>
+            <div class="track-ai"><dt>事件日期</dt><dd id="meta-event-date">—</dd></div>
+            <div class="track-ai"><dt>配图计划</dt><dd id="meta-image-keywords">—</dd></div>
+          </dl>
+        </section>
+      </section>
+    </main>
+
+    <form id="refine-toolbar" class="refine-toolbar surface scenery-hide" aria-label="局部精修" hidden>
+      <label class="visually-hidden" for="refine-instruction">精修要求</label>
+      <input id="refine-instruction" name="instruction" type="text" required placeholder="输入选中文字的精修要求">
+      <button id="apply-refinement" class="button button-primary" type="submit">精修选段</button>
+      <button id="close-refinement" class="button button-subtle" type="button">关闭</button>
+    </form>
+  </section>
+
+  <dialog id="api-dialog" class="modal api-modal" aria-labelledby="api-title">
+    <form id="api-form" class="modal-frame" novalidate>
+      <header class="modal-header"><h2 id="api-title">API 配置</h2></header>
+      <div class="modal-body">
+        <div class="field">
+          <label for="api-provider">使用的服务</label>
+          <select id="api-provider" name="provider" autofocus>
+            <option value="gemini">Gemini</option>
+            <option value="deepseek">DeepSeek</option>
+            <option value="custom">自定义 OpenAI 兼容接口</option>
+          </select>
+        </div>
+        <fieldset id="gemini-fields" class="provider-fields" data-provider-fields="gemini">
+          <legend>Gemini</legend>
+          <div class="field">
+            <label for="gemini-model">模型</label>
+            <select id="gemini-model" name="geminiModel"></select>
+          </div>
+          <div id="gemini-custom-model-field" class="field" hidden>
+            <label for="gemini-custom-model">自定义模型 ID</label>
+            <input id="gemini-custom-model" name="geminiCustomModel" type="text" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="gemini-key">API Key</label>
+            <div class="secret-field">
+              <input id="gemini-key" name="geminiKey" type="password" autocomplete="off" spellcheck="false">
+              <button class="button button-subtle reveal-key" type="button" data-key-target="gemini-key" aria-controls="gemini-key" aria-pressed="false" aria-label="切换 Gemini API Key 明文显示"><span class="eye-icon" aria-hidden="true"></span></button>
+            </div>
+          </div>
+        </fieldset>
+        <fieldset id="deepseek-fields" class="provider-fields" data-provider-fields="deepseek" hidden>
+          <legend>DeepSeek</legend>
+          <div class="field">
+            <label for="deepseek-model">模型</label>
+            <select id="deepseek-model" name="deepseekModel"></select>
+          </div>
+          <div class="field">
+            <label for="deepseek-base-url">Base URL</label>
+            <input id="deepseek-base-url" name="deepseekBaseUrl" type="url" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="deepseek-key">API Key</label>
+            <div class="secret-field">
+              <input id="deepseek-key" name="deepseekKey" type="password" autocomplete="off" spellcheck="false">
+              <button class="button button-subtle reveal-key" type="button" data-key-target="deepseek-key" aria-controls="deepseek-key" aria-pressed="false" aria-label="切换 DeepSeek API Key 明文显示"><span class="eye-icon" aria-hidden="true"></span></button>
+            </div>
+          </div>
+        </fieldset>
+        <fieldset id="custom-fields" class="provider-fields" data-provider-fields="custom" hidden>
+          <legend>自定义 OpenAI 兼容接口</legend>
+          <div class="field">
+            <label for="custom-display-name">显示名</label>
+            <input id="custom-display-name" name="customDisplayName" type="text">
+          </div>
+          <div class="field">
+            <label for="custom-model">模型名</label>
+            <input id="custom-model" name="customModel" type="text" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="custom-base-url">Base URL</label>
+            <input id="custom-base-url" name="customBaseUrl" type="url" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="custom-key">API Key（可选）</label>
+            <div class="secret-field">
+              <input id="custom-key" name="customKey" type="password" autocomplete="off" spellcheck="false">
+              <button class="button button-subtle reveal-key" type="button" data-key-target="custom-key" aria-controls="custom-key" aria-pressed="false" aria-label="切换自定义接口 API Key 明文显示"><span class="eye-icon" aria-hidden="true"></span></button>
+            </div>
+          </div>
+        </fieldset>
+        <fieldset class="provider-fields">
+          <legend>公众号自动配图</legend>
+          <div class="field">
+            <label for="pexels-key">Pexels API Key</label>
+            <div class="secret-field">
+              <input id="pexels-key" name="pexelsKey" type="password" autocomplete="off" spellcheck="false">
+              <button class="button button-subtle reveal-key" type="button" data-key-target="pexels-key" aria-controls="pexels-key" aria-pressed="false" aria-label="切换 Pexels API Key 明文显示"><span class="eye-icon" aria-hidden="true"></span></button>
+            </div>
+          </div>
+          <a class="status-text" href="https://www.pexels.com/api/" target="_blank" rel="noopener noreferrer">获取 Pexels API Key</a>
+        </fieldset>
+        <p id="api-status" class="status-text" role="status"></p>
+      </div>
+      <footer class="modal-footer">
+        <button class="button button-subtle" type="button" data-close-dialog="api-dialog">取消</button>
+        <button class="button button-primary" type="submit">保存配置</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="guidelines-dialog" class="modal" aria-labelledby="guidelines-title">
+    <div class="modal-frame">
+      <header class="modal-header"><h2 id="guidelines-title">当前写作规范</h2></header>
+      <div id="guidelines-content" class="modal-body guidelines-content"></div>
+      <footer class="modal-footer">
+        <button class="button button-subtle" type="button" data-close-dialog="guidelines-dialog" autofocus>关闭</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <dialog id="history-dialog" class="modal history-drawer" aria-labelledby="history-title">
+    <div class="modal-frame">
+      <header class="modal-header"><h2 id="history-title">历史记录</h2></header>
+      <div class="modal-body">
+        <p id="history-empty" class="status-text">暂无历史记录。</p>
+        <ul id="history-list" class="record-list"></ul>
+      </div>
+      <footer class="modal-footer">
+        <button class="button button-subtle" type="button" data-close-dialog="history-dialog" autofocus>关闭</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <dialog id="pexels-dialog" class="modal" aria-labelledby="pexels-title">
+    <div class="modal-frame">
+      <header class="modal-header"><h2 id="pexels-title">Pexels 找图清单</h2></header>
+      <div class="modal-body">
+        <p id="pexels-empty" class="status-text">生成初稿后，这里会显示配图关键词和图注。</p>
+        <ul id="pexels-list" class="record-list"></ul>
+      </div>
+      <footer class="modal-footer">
+        <button class="button button-subtle" type="button" data-close-dialog="pexels-dialog" autofocus>关闭</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="config/prompts.js"></script>
+  <script src="config/models.js"></script>
+  <script src="scenes/engine.js"></script>
+  <script src="scenes/entry-scenes.js"></script>
+  <script src="scenes/essay-scenes.js"></script>
+  <script src="scenes/ai-scenes.js"></script>
+  <script src="core/api-router.js"></script>
+  <script src="core/wechat-format.js"></script>
+  <script src="core/app.js"></script>
+</body>
+</html>
